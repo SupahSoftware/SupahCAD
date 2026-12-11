@@ -1,5 +1,5 @@
 // Mouse handling while a sketch is open: drawing tools, selection, dragging, dimensions.
-import { effect, signal } from "@preact/signals";
+import { effect, signal, untracked } from "@preact/signals";
 import type { Id, PlaneFrame, SketchFeature, Vec2 } from "../core/model";
 import * as store from "../app/store";
 import {
@@ -51,16 +51,20 @@ export class SketchInteraction {
   private dimPick: Id[] = [];
   private press: { hit: ReturnType<typeof hitTest>; local: Vec2; started: boolean; start: Map<Id, Vec2> } | null = null;
 
+  readonly dispose: () => void;
+
   constructor(private readonly vp: Viewport) {
     let lastTool = "";
-    effect(() => {
+    this.dispose = effect(() => {
       const m = store.mode.value;
       const key = m.kind === "sketch" ? `${m.sketchId}:${m.tool}:${m.shapeMode}` : "";
-      if (key !== lastTool) {
-        lastTool = key;
-        this.reset();
-      }
-      this.updateHint();
+      untracked(() => {
+        if (key !== lastTool) {
+          lastTool = key;
+          this.reset();
+        }
+        this.updateHint();
+      });
     });
   }
 

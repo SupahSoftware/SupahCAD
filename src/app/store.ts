@@ -141,6 +141,28 @@ export function getShape(): Shape3D | null {
   return currentShape;
 }
 
+const meshCache = new WeakMap<Shape3D, PartMesh>();
+
+/**
+ * What picks target while a fillet, chamfer or hole dialog is open: the part as it was
+ * before that feature, not the preview (you pick edges that exist, not filleted ones).
+ */
+export const pickBase = computed<{ shape: Shape3D; mesh: PartMesh } | null>(() => {
+  const m = mode.value;
+  const r = results.value;
+  if (m.kind !== "feature" || m.draft.type === "extrude") return null;
+  const i = r.findIndex((x) => x.featureId === m.draft.id);
+  if (i < 0) return null;
+  const shape = finalShape(r.slice(0, i));
+  if (!shape) return null;
+  let mesh = meshCache.get(shape);
+  if (!mesh) {
+    mesh = meshShape(shape);
+    meshCache.set(shape, mesh);
+  }
+  return { shape, mesh };
+});
+
 export function getSolver(): SketchSolver {
   return solver;
 }
@@ -277,6 +299,7 @@ export function undo() {
   leaveTransientModes();
   doc.value = prev;
   historyTick.value++;
+  syncSketchMode();
   rebuild();
   markDirty();
   scheduleAutosave();
@@ -290,6 +313,7 @@ export function redo() {
   leaveTransientModes();
   doc.value = next;
   historyTick.value++;
+  syncSketchMode();
   rebuild();
   markDirty();
   scheduleAutosave();
@@ -299,6 +323,19 @@ function leaveTransientModes() {
   const m = mode.value;
   if (m.kind === "feature" || m.kind === "placeSketch") mode.value = { kind: "idle" };
   if (m.kind === "sketch") selection.value = [];
+}
+
+/** After undo or redo: leave a sketch that no longer exists, and refresh the sketch status. */
+function syncSketchMode() {
+  const m = mode.value;
+  if (m.kind !== "sketch") return;
+  const s = activeSketch.value;
+  if (!s) {
+    mode.value = { kind: "idle" };
+    sketchDof.value = null;
+  } else {
+    sketchDof.value = solver.solve(s).dof;
+  }
 }
 
 // ---------- Files ----------

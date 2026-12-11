@@ -121,8 +121,9 @@ function ParsedField<T>(props: {
           setText(props.shown);
         }}
         onKeyDown={(e) => {
+          // Enter applies the value and then bubbles so a dialog can confirm.
           if (e.key === "Enter") commit(text);
-          e.stopPropagation();
+          else e.stopPropagation();
         }}
       />
       <div class="support">{error ?? ""}</div>

@@ -1,7 +1,7 @@
 // The 3D view: an orthographic, Z-up camera with SupahCAD's mouse scheme.
 //   Left button: select. Right button: context menu. Middle button held: rotate (arcball
 //   around the world origin). Wheel: zoom at the cursor. Space + left or right drag: pan.
-import { effect, signal } from "@preact/signals";
+import { effect, signal, untracked } from "@preact/signals";
 import {
   AmbientLight,
   Box3,
@@ -24,7 +24,9 @@ import {
   WebGLRenderer,
   type Object3D,
 } from "three";
+import type { Shape3D } from "replicad";
 import type { CameraState, PlaneFrame, SketchFeature, StdPlane, Vec2, Vec3 } from "../core/model";
+import type { PartMesh } from "../kernel/mesh";
 import { planeFrameOf, stdPlaneFrame } from "../core/model";
 import type { ActionId } from "../core/hotkeys";
 import { toLocal } from "../kernel/frames";
@@ -127,30 +129,40 @@ export class Viewport {
     this.nav = new NavCube(this.navColors());
     this.sketch = new SketchInteraction(this);
     this.buildOrigin();
-    this.home(false);
-
     this.bindInput();
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(container);
     this.disposers.push(() => ro.disconnect());
     this.resize();
+    this.home(false);
+    this.disposers.push(() => this.sketch.dispose());
 
     // Rebuild scene content when app state changes.
-    this.disposers.push(effect(() => this.setPart(store.partMesh.value)));
+    // Each effect tracks only the signals it names; the work itself runs untracked.
     this.disposers.push(
       effect(() => {
-        void store.results.value;
-        void store.mode.value;
-        void store.selection.value;
-        void store.settings.value;
-        void store.sketchDof.value;
-        this.refreshOverlays();
+        const mesh = store.partMesh.value;
+        untracked(() => this.setPart(mesh));
       }),
     );
     this.disposers.push(
       effect(() => {
-        void store.settings.value.theme;
-        this.applyTheme();
+        void store.results.value;
+        void store.viewFeatures.value;
+        void store.mode.value;
+        void store.selection.value;
+        void store.settings.value;
+        void store.sketchDof.value;
+        untracked(() => this.refreshOverlays());
+      }),
+    );
+    let theme = store.settings.peek().theme;
+    this.disposers.push(
+      effect(() => {
+        const t = store.settings.value.theme;
+        if (t === theme) return;
+        theme = t;
+        untracked(() => this.applyTheme());
       }),
     );
 
@@ -549,7 +561,7 @@ export class Viewport {
         if (!active && (isSelected || hovered)) color = isSelected ? selected : highlight;
         if (active) {
           if (sel.some((s) => s.kind === "sk" && s.id === e.id)) color = selected;
-          else if (this.sketch.hoverId === e.id) color = highlight;
+          else if (this.sketch?.hoverId === e.id) color = highlight;
           if (color === selected || color === highlight) width = 3;
         }
         add(`${color}|${e.construction ? 1 : 0}|${width}`, color, !!e.construction, width, poly);
@@ -567,7 +579,7 @@ export class Viewport {
         const v = new Vector3();
         for (const p of f.points) {
           v.set(p.x, p.y, 0).applyMatrix4(mat);
-          const bucket = sel.some((s) => s.kind === "sk" && s.id === p.id) ? hot : this.sketch.hoverId === p.id ? hov : normal;
+          const bucket = sel.some((s) => s.kind === "sk" && s.id === p.id) ? hot : this.sketch?.hoverId === p.id ? hov : normal;
           bucket.push(v.x, v.y, v.z);
         }
         if (normal.length) this.sketchGroup.add(pointsObject(normal, dof === 0 ? definedColor : sketchColor, 6));
@@ -581,7 +593,7 @@ export class Viewport {
   private drawSketchPreview(f: SketchFeature, frame: PlaneFrame) {
     const mat = frameMatrix(frame);
     const color = cssColor("--vp-sketch");
-    const preview = this.sketch.preview;
+    const preview = this.sketch?.preview;
     if (preview) {
       const pts = pointMap(preview.sketch);
       const pos: number[] = [];
@@ -593,7 +605,7 @@ export class Viewport {
       if (pos.length) this.sketchGroup.add(Object.assign(fatLines(pos, color, 2, { depthTest: false }), { renderOrder: 7 }));
       if (cpos.length) this.sketchGroup.add(Object.assign(fatLines(cpos, cssColor("--vp-construction"), 1.5, { dashed: true, dashSize: 2.5 * this.scale, depthTest: false }), { renderOrder: 7 }));
     }
-    const snapAt = this.sketch.snapMarker;
+    const snapAt = this.sketch?.snapMarker;
     if (snapAt) {
       const v = new Vector3(snapAt[0], snapAt[1], 0).applyMatrix4(mat);
       this.sketchGroup.add(pointsObject([v.x, v.y, v.z], cssColor("--vp-highlight"), 11));
@@ -602,7 +614,7 @@ export class Viewport {
   }
 
   private drawPartHighlights() {
-    const mesh = store.partMesh.value;
+    const mesh = this.pickTarget()?.mesh ?? null;
     const m = store.mode.value;
     const sel = store.selection.value;
     const highlight = cssColor("--vp-highlight");
@@ -630,16 +642,37 @@ export class Viewport {
 
   // ---------- Picking ----------
 
+  private baseCache: { mesh: PartMesh; solid: Mesh; triFaces: Int32Array } | null = null;
+
+  /** The mesh, three.js object and B-rep shape that picking works on right now. */
+  private pickTarget(): { mesh: PartMesh; solid: Mesh; triFaces: Int32Array; shape: Shape3D } | null {
+    const base = store.pickBase.value;
+    if (base) {
+      if (this.baseCache?.mesh !== base.mesh) {
+        if (this.baseCache) disposeTree(this.baseCache.solid);
+        const { solid } = partObjects(base.mesh, { part: "#000", edge: "#000" });
+        solid.updateMatrixWorld();
+        this.baseCache = { mesh: base.mesh, solid, triFaces: triangleFaces(base.mesh) };
+      }
+      return { ...this.baseCache, shape: base.shape };
+    }
+    const mesh = store.partMesh.value;
+    const shape = store.getShape();
+    if (!mesh || !shape || !this.solid || !this.triFaces) return null;
+    return { mesh, solid: this.solid, triFaces: this.triFaces, shape };
+  }
+
   private pickPart(ray: Ray): { faceId: number; point: Vec3; distance: number } | null {
-    if (!this.solid || !this.triFaces) return null;
+    const t = this.pickTarget();
+    if (!t) return null;
     this.raycaster.set(ray.origin, ray.dir);
-    const hit = this.raycaster.intersectObject(this.solid, false)[0];
+    const hit = this.raycaster.intersectObject(t.solid, false)[0];
     if (!hit || hit.faceIndex == null) return null;
-    return { faceId: this.triFaces[hit.faceIndex], point: hit.point.toArray() as Vec3, distance: hit.distance };
+    return { faceId: t.triFaces[hit.faceIndex], point: hit.point.toArray() as Vec3, distance: hit.distance };
   }
 
   private pickEdge(px: number, py: number, ray: Ray, faceDistance: number | null): { edgeId: number; point: Vec3 } | null {
-    const mesh = store.partMesh.value;
+    const mesh = this.pickTarget()?.mesh;
     if (!mesh) return null;
     const p = mesh.edgePositions;
     let best: { edgeId: number; point: Vec3; d: number } | null = null;
@@ -774,7 +807,7 @@ export class Viewport {
   }
 
   private faceNormal(faceId: number, at: Vec3): Vec3 | null {
-    const shape = store.getShape();
+    const shape = this.pickTarget()?.shape;
     if (!shape) return null;
     const face = shape.faces[faceId];
     if (!face) return null;
@@ -783,7 +816,7 @@ export class Viewport {
   }
 
   faceDetails(faceId: number, at: Vec3): { planar: boolean; normal: Vec3 } | null {
-    const shape = store.getShape();
+    const shape = this.pickTarget()?.shape;
     const face = shape?.faces[faceId];
     if (!face) return null;
     const n = face.normalAt(at);
@@ -1010,7 +1043,7 @@ export class Viewport {
         return { kind: "face", faceId: h.faceId, point: h.point, normal: info?.normal ?? [0, 0, 1], planar: !!info?.planar };
       }
       case "edge": {
-        const shape = store.getShape();
+        const shape = this.pickTarget()?.shape;
         const edge = shape?.edges[h.edgeId];
         if (!edge) return null;
         const v = (p: { x: number; y: number; z: number }): Vec3 => [p.x, p.y, p.z];

@@ -118,6 +118,7 @@ function isMatched(e: Edge, mids: Vec3[]): boolean {
 }
 
 function buildExtrude(f: ExtrudeFeature, sketch: FeatureResult | undefined, prev: Shape3D | null): Shape3D {
+  if (!f.sketchId) throw new Error("Pick a sketch to extrude");
   if (!sketch || !sketch.frame || !sketch.regions) throw new Error("Its sketch was deleted");
   if (sketch.error) throw new Error("Its sketch has an error");
   const regions = pickRegions(sketch.regions, f.regions);

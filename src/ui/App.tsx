@@ -57,8 +57,32 @@ function Dialogs() {
   );
 }
 
+/** Keys the embedded browser would otherwise handle (reload, print, find, zoom). */
+const BROWSER_KEYS = new Set(["F5", "Ctrl+R", "Ctrl+Shift+R", "Ctrl+P", "Ctrl+F", "Ctrl+G", "Ctrl+U", "Ctrl+J", "Ctrl+=", "Ctrl+-", "Ctrl+0", "F3", "F7", "Ctrl+Shift+I", "Ctrl+Shift+J"]);
+
+function useAppGuards() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const chord = chordFromEvent(e);
+      if (chord && BROWSER_KEYS.has(chord) && actionForChord(store.settings.value.keymap, chord) === null) e.preventDefault();
+    };
+    // Buttons keep focus after a click; drop it so Space and Enter go to the view.
+    const onUp = () => {
+      const a = document.activeElement as HTMLElement | null;
+      if (a?.tagName === "BUTTON") a.blur();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, []);
+}
+
 export function App() {
   useLobbyHotkeys();
+  useAppGuards();
   const screen = store.screen.value;
   const menu = store.contextMenu.value;
   return (
