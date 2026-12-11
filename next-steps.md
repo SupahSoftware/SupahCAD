@@ -1,5 +1,7 @@
 # Next steps
 
+> ⚠️ PUBLIC REPO: no secrets or personal info in commits. Read AGENTS.md first.
+
 Status: v1 feature set is built and unit tested (106 tests, incl. real OCCT and solver runs).
 The UI has not been clicked through by a human yet. Start there.
 
