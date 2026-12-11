@@ -209,7 +209,7 @@ export async function boot(platform: Platform, wasm: { occ?: string; gcs?: strin
 }
 
 export function applyTheme() {
-  document.documentElement.className = `theme-${settings.value.theme}`;
+  if (typeof document !== "undefined") document.documentElement.className = `theme-${settings.value.theme}`;
 }
 
 export async function updateSettings(patch: Partial<Settings>) {
