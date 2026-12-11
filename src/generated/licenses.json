@@ -1,0 +1,86 @@
+[
+  {
+    "name": "@preact/signals",
+    "version": "2.12.0",
+    "license": "MIT",
+    "url": "https://preactjs.com",
+    "note": null
+  },
+  {
+    "name": "@salusoft89/planegcs",
+    "version": "1.3.0",
+    "license": "LGPL-2.0-or-later",
+    "url": "https://github.com/Salusoft89/planegcs",
+    "note": "WebAssembly build of FreeCAD's planegcs sketch solver. Shipped as a separate, replaceable .wasm file. Source: https://github.com/Salusoft89/planegcs and https://github.com/FreeCAD/FreeCAD ."
+  },
+  {
+    "name": "@tauri-apps/api",
+    "version": "2.13.0",
+    "license": "Apache-2.0 OR MIT",
+    "url": "https://github.com/tauri-apps/tauri#readme",
+    "note": null
+  },
+  {
+    "name": "@tauri-apps/plugin-dialog",
+    "version": "2.9.0",
+    "license": "MIT OR Apache-2.0",
+    "url": "https://github.com/tauri-apps/plugins-workspace",
+    "note": null
+  },
+  {
+    "name": "preact",
+    "version": "11.3.0",
+    "license": "MIT",
+    "url": "https://preactjs.com",
+    "note": null
+  },
+  {
+    "name": "replicad",
+    "version": "1.2.2",
+    "license": "MIT",
+    "url": "https://replicad.xyz",
+    "note": null
+  },
+  {
+    "name": "replicad-opencascadejs",
+    "version": "1.2.1",
+    "license": "LGPL-2.1-only",
+    "url": "https://www.npmjs.com/package/replicad-opencascadejs",
+    "note": "WebAssembly build of Open CASCADE Technology (OCCT). Shipped as a separate, replaceable .wasm file. Build source: https://github.com/sgenoud/replicad/tree/main/packages/replicad-opencascadejs . OCCT source: https://github.com/Open-Cascade-SAS/OCCT (LGPL-2.1 with the OCCT exception)."
+  },
+  {
+    "name": "three",
+    "version": "0.187.0",
+    "license": "MIT",
+    "url": "https://threejs.org/",
+    "note": null
+  },
+  {
+    "name": "Tauri",
+    "version": "2",
+    "license": "MIT OR Apache-2.0",
+    "url": "https://tauri.app",
+    "note": null
+  },
+  {
+    "name": "tauri-plugin-dialog",
+    "version": "2",
+    "license": "MIT OR Apache-2.0",
+    "url": "https://github.com/tauri-apps/plugins-workspace",
+    "note": null
+  },
+  {
+    "name": "serde / serde_json",
+    "version": "1",
+    "license": "MIT OR Apache-2.0",
+    "url": "https://serde.rs",
+    "note": null
+  },
+  {
+    "name": "Rust standard library",
+    "version": "stable",
+    "license": "MIT OR Apache-2.0",
+    "url": "https://www.rust-lang.org",
+    "note": null
+  }
+]
