@@ -126,7 +126,7 @@ function constraintPrims(c: SketchConstraint, ents: Map<Id, SketchEntity>, pts: 
 }
 
 /** Converts a sketch to planegcs primitives. Points come first, then curves, then constraints. */
-export function toPrimitives(sketch: SketchFeature, drag?: Drag): Prim[] {
+export function toPrimitives(sketch: SketchFeature, drag: Drag[] = []): Prim[] {
   const pts = pointMap(sketch);
   const ents = new Map(sketch.entities.map((e) => [e.id, e]));
   const fixed = new Set(sketch.constraints.filter((c) => c.kind === "fix").map((c) => (c as { point: Id }).point));
@@ -153,10 +153,10 @@ export function toPrimitives(sketch: SketchFeature, drag?: Drag): Prim[] {
   }
   prims.push(...rules);
   for (const c of sketch.constraints) prims.push(...constraintPrims(c, ents, pts));
-  if (drag) {
-    prims.push({ id: "#drag-x", type: "coordinate_x", p_id: drag.point, x: drag.x, temporary: true });
-    prims.push({ id: "#drag-y", type: "coordinate_y", p_id: drag.point, y: drag.y, temporary: true });
-  }
+  drag.forEach((d, i) => {
+    prims.push({ id: `#drag-x${i}`, type: "coordinate_x", p_id: d.point, x: d.x, temporary: true });
+    prims.push({ id: `#drag-y${i}`, type: "coordinate_y", p_id: d.point, y: d.y, temporary: true });
+  });
   return prims;
 }
 
@@ -169,10 +169,10 @@ export class SketchSolver {
     return new SketchSolver(new GcsWrapper(new mod.GcsSystem()));
   }
 
-  solve(sketch: SketchFeature, drag?: Drag): SolveResult {
+  solve(sketch: SketchFeature, drag?: Drag | Drag[]): SolveResult {
     const g = this.gcs;
     g.clear_data();
-    g.push_primitives_and_params(toPrimitives(sketch, drag));
+    g.push_primitives_and_params(toPrimitives(sketch, drag === undefined ? [] : Array.isArray(drag) ? drag : [drag]));
     const status = g.solve();
     const conflicting = g.get_gcs_conflicting_constraints();
     const redundant = g.get_gcs_redundant_constraints();
