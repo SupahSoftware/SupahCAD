@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Quaternion, Vector3 } from "three";
 import { arcballRotation, grabPoint, rotateCamera, sphereHit } from "./arcball";
+import { viewQuaternion } from "./navCube";
 
 const ray = (x: number, y: number) => ({ origin: new Vector3(x, y, 100), dir: new Vector3(0, 0, -1) });
 
@@ -53,5 +54,31 @@ describe("arcball", () => {
     expect(cam.position.z).toBeCloseTo(0);
     const fwd = new Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
     expect(fwd.x).toBeCloseTo(1);
+  });
+});
+
+describe("viewQuaternion", () => {
+  const axes = (q: Quaternion) => ({
+    right: new Vector3(1, 0, 0).applyQuaternion(q),
+    up: new Vector3(0, 1, 0).applyQuaternion(q),
+    fwd: new Vector3(0, 0, -1).applyQuaternion(q),
+  });
+
+  it("front view looks along +Y with X right and Z up", () => {
+    const a = axes(viewQuaternion(new Vector3(0, -1, 0)));
+    expect(a.fwd.y).toBeCloseTo(1);
+    expect(a.right.x).toBeCloseTo(1);
+    expect(a.up.z).toBeCloseTo(1);
+  });
+
+  it("top and bottom keep X to the right", () => {
+    expect(axes(viewQuaternion(new Vector3(0, 0, 1))).right.x).toBeCloseTo(1);
+    expect(axes(viewQuaternion(new Vector3(0, 0, -1))).right.x).toBeCloseTo(1);
+  });
+
+  it("isometric keeps Z pointing up the screen", () => {
+    const a = axes(viewQuaternion(new Vector3(1, -1, 1)));
+    expect(a.up.z).toBeGreaterThan(0.5);
+    expect(a.right.z).toBeCloseTo(0);
   });
 });

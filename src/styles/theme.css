@@ -1,2 +1,152 @@
-:root { color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif; }
-body { margin: 0; background: #121318; color: #e3e2e9; }
+/* Material 3 color roles, generated around a blue seed. Dark is the default. */
+:root,
+.theme-dark {
+  color-scheme: dark;
+  --primary: #b1c5ff;
+  --on-primary: #002c71;
+  --primary-container: #23438f;
+  --on-primary-container: #dae2ff;
+  --secondary: #c1c6dd;
+  --on-secondary: #2b3042;
+  --secondary-container: #414659;
+  --on-secondary-container: #dde1f9;
+  --tertiary: #e2bbdc;
+  --tertiary-container: #5a3d58;
+  --on-tertiary-container: #ffd7f8;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --surface: #121318;
+  --surface-dim: #121318;
+  --surface-bright: #38393f;
+  --surface-container-lowest: #0d0e13;
+  --surface-container-low: #1a1b21;
+  --surface-container: #1e1f25;
+  --surface-container-high: #292a2f;
+  --surface-container-highest: #34343a;
+  --on-surface: #e3e2e9;
+  --on-surface-variant: #c5c6d0;
+  --outline: #8f9099;
+  --outline-variant: #44464f;
+  --inverse-surface: #e3e2e9;
+  --inverse-on-surface: #2f3036;
+  --scrim: rgba(0, 0, 0, 0.5);
+  --shadow: rgba(0, 0, 0, 0.45);
+
+  /* Viewport colors (read by the 3D view). */
+  --vp-background: #16171c;
+  --vp-part: #9fb3e6;
+  --vp-edge: #0c0d12;
+  --vp-sketch: #7aa2ff;
+  --vp-sketch-defined: #e3e2e9;
+  --vp-construction: #ffb870;
+  --vp-highlight: #ffd166;
+  --vp-selected: #ff8a3d;
+  --vp-plane: #6f8fd8;
+  --vp-region: #5b8cff;
+}
+
+.theme-light {
+  color-scheme: light;
+  --primary: #3b5ba9;
+  --on-primary: #ffffff;
+  --primary-container: #dae2ff;
+  --on-primary-container: #001946;
+  --secondary: #585e71;
+  --on-secondary: #ffffff;
+  --secondary-container: #dde1f9;
+  --on-secondary-container: #151b2c;
+  --tertiary: #735471;
+  --tertiary-container: #fed7f9;
+  --on-tertiary-container: #2a122b;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+  --surface: #faf8ff;
+  --surface-dim: #dad9e0;
+  --surface-bright: #faf8ff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f4f3fa;
+  --surface-container: #eeedf4;
+  --surface-container-high: #e8e7ef;
+  --surface-container-highest: #e3e2e9;
+  --on-surface: #1a1b21;
+  --on-surface-variant: #44464f;
+  --outline: #757780;
+  --outline-variant: #c5c6d0;
+  --inverse-surface: #2f3036;
+  --inverse-on-surface: #f1f0f7;
+  --scrim: rgba(0, 0, 0, 0.32);
+  --shadow: rgba(0, 0, 0, 0.18);
+
+  --vp-background: #f3f4f8;
+  --vp-part: #a9bde9;
+  --vp-edge: #1c2433;
+  --vp-sketch: #2f62e0;
+  --vp-sketch-defined: #1a1b21;
+  --vp-construction: #d9822b;
+  --vp-highlight: #f0a500;
+  --vp-selected: #e8590c;
+  --vp-plane: #6f8fd8;
+  --vp-region: #3b6fe0;
+}
+
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --elev-1: 0 1px 2px var(--shadow), 0 1px 3px 1px rgba(0, 0, 0, 0.12);
+  --elev-2: 0 1px 2px var(--shadow), 0 2px 6px 2px rgba(0, 0, 0, 0.14);
+  --elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px var(--shadow);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--on-surface);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--outline-variant);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
