@@ -79,6 +79,8 @@ export type SketchConstraint =
   | { id: Id; kind: "angle"; a: Id; b: Id; value: Angle; label?: LabelPos };
 
 export type ConstraintKind = SketchConstraint["kind"];
+/** A constraint before it gets an id (Omit that keeps the union intact). */
+export type NewConstraint = SketchConstraint extends infer C ? (C extends unknown ? Omit<C, "id"> : never) : never;
 export type DimensionConstraint = Extract<SketchConstraint, { value: unknown }>;
 
 export const ORIGIN_POINT: Id = "origin";
