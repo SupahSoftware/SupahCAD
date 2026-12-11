@@ -4,3 +4,18 @@ src-tauri/target/
 src-tauri/gen/
 *.log
 .DS_Store
+
+# Secrets and private files. This repo is PUBLIC: never commit any of these.
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.keystore
+*.jks
+*secret*
+*credential*
+temp/
